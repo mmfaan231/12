@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نيكسوس AI — مستودع النماذج المفتوحة | محمد محسن فالح</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: {
+              light: '#F5F6F8',
+              dark: '#0B0E14',
+            },
+            surface: {
+              light: '#FFFFFF',
+              dark: '#121620',
+            },
+            elevated: {
+              light: '#F0F2F5',
+              dark: '#181E2B',
+            },
+            accent: {
+              DEFAULT: '#3B66F5',
+              hover: '#2F56D9',
+              soft: 'rgba(59, 102, 245, 0.12)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Tactile depth without garish neon */
+    .tactile-card {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px -4px rgba(15, 23, 42, 0.04);
+    }
+    .dark .tactile-card {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+    .tactile-bar {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+    /* Markdown Prose */
+    .prose-ai p { margin-bottom: 0.7rem; line-height: 1.8; }
+    .prose-ai p:last-child { margin-bottom: 0; }
+    .prose-ai h1, .prose-ai h2, .prose-ai h3 { font-weight: 700; margin-top: 1rem; margin-bottom: 0.45rem; }
+    .prose-ai h1 { font-size: 1.2rem; }
+    .prose-ai h2 { font-size: 1.08rem; }
+    .prose-ai h3 { font-size: 0.98rem; }
+    .prose-ai ul, .prose-ai ol { padding-right: 1.35rem; margin-bottom: 0.7rem; }
+    .prose-ai ul { list-style-type: disc; }
+    .prose-ai ol { list-style-type: decimal; }
+    .prose-ai li { margin-bottom: 0.25rem; line-height: 1.7; }
+    .prose-ai blockquote {
+      border-right: 3px solid #3B66F5;
+      padding: 0.45rem 0.85rem;
+      margin: 0.7rem 0;
+      background: rgba(59, 102, 245, 0.07);
+      border-radius: 0.5rem;
+    }
+    .prose-ai a { color: #3B66F5; text-decoration: underline; }
+    .dark .prose-ai a { color: #6B8EFF; }
+    .prose-ai code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.35rem;
+      background: rgba(100, 116, 139, 0.16);
+      direction: ltr;
+      display: inline-block;
+    }
+    .code-block-wrapper {
+      direction: ltr;
+      text-align: left;
+      margin: 0.75rem 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: #0D111A;
+      color: #E2E8F0;
+    }
+    .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0.85rem;
+      background: #151B28;
+      font-size: 0.72rem;
+      color: #94A3B8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-block-wrapper pre {
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #3B66F5;
+      display: inline-block;
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- Main Shell -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+    <!-- Desktop & Drawer Sidebar (History + Brand + Dev Credit) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-50 w-72 bg-surface-light dark:bg-surface-dark border-l border-slate-200/80 dark:border-slate-800/80 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0">
+      <!-- Brand -->
+      <div class="h-14 px-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-slate-800 border border-slate-700/60 flex items-center justify-center text-white shadow-sm">
+            <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-none">نيكسوس AI</h1>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">مستودع النماذج المفتوحة</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="إغلاق">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:block p-3 space-y-1 border-b border-slate-200/80 dark:border-slate-800/80">
+        <button data-view="chat" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-accent text-white shadow-sm">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span>المحادثة الذكية</span>
+        </button>
+        <button data-view="arena" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-elevated-light dark:hover:bg-elevated-dark">
+          <i data-lucide="scale" class="w-4 h-4"></i>
+          <span>مقارنة النماذج</span>
+        </button>
+        <button data-view="images" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-elevated-light dark:hover:bg-elevated-dark">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span>استوديو الصور</span>
+        </button>
+        <button data-view="directory" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-elevated-light dark:hover:bg-elevated-dark">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>مستودع النماذج العالمي</span>
+          <span id="sidebarModelCount" class="mr-auto text-[10px] px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">0</span>
+        </button>
+      </nav>
+
+      <!-- New Chat & History -->
+      <div class="p-3 flex-1 flex flex-col min-h-0">
+        <button id="newChatBtn" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-elevated-light dark:bg-elevated-dark hover:border-accent/50 text-xs font-semibold transition-all mb-3">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>محادثة جديدة</span>
+        </button>
+        <div class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 px-2 mb-1.5 flex items-center justify-between">
+          <span>السجل</span>
+          <span id="historyCount" class="font-mono">0</span>
+        </div>
+        <div id="chatHistoryList" class="flex-1 overflow-y-auto space-y-1"></div>
+      </div>
+
+      <!-- Developer Credit & Theme -->
+      <div class="p-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <button id="toggleThemeBtn" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-slate-200/80 dark:border-slate-800 text-xs font-medium transition-colors">
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:inline"></i>
+            <i data-lucide="moon" class="w-3.5 h-3.5 inline dark:hidden"></i>
+            <span id="themeLabel">الوضع الفاتح</span>
+          </button>
+          <button id="openSettingsModalBtn" class="p-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-slate-200/80 dark:border-slate-800 hover:border-accent/50 transition-colors" title="إعدادات التوليد">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="px-2.5 py-2 rounded-xl bg-elevated-light/70 dark:bg-elevated-dark/60 border border-slate-200/60 dark:border-slate-800/70 text-center">
+          <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">تطوير: محمد محسن فالح</p>
+          <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">جميع الحقوق محفوظة © 2026</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <main class="flex-1 flex flex-col min-w-0">
+
+      <!-- Clean Top Header -->
+      <header class="h-14 px-3 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-surface-light/85 dark:bg-surface-dark/85 tactile-bar flex items-center justify-between gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl hover:bg-elevated-light dark:hover:bg-elevated-dark shrink-0" aria-label="السجل والقائمة">
+            <i data-lucide="panel-right" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Searchable Model Picker Trigger -->
+          <button id="openModelPickerBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-slate-200/90 dark:border-slate-700/80 hover:border-accent/50 transition-all min-w-0 max-w-[220px] sm:max-w-sm">
+            <span id="headerModelDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="headerModelName" class="text-xs font-bold truncate">التوجيه الذكي التلقائي</span>
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="syncModelsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-slate-200/80 dark:border-slate-700/80 hover:border-accent/50 text-[11px] font-semibold transition-colors" title="تحديث النماذج وفحص الاتصال">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="syncIcon"></i>
+            <span class="hidden sm:inline">مزامنة النماذج</span>
+          </button>
+          <button id="exportChatBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-slate-200/80 dark:border-slate-700/80 hover:border-accent/50 text-[11px] font-semibold transition-colors" title="تصدير المحادثة">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">تصدير</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: CHAT -->
+      <section id="view-chat" class="flex-1 flex flex-col min-h-0">
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-10 py-5 space-y-4"></div>
+
+        <!-- Composer -->
+        <div class="px-3 sm:px-6 pt-2 pb-16 lg:pb-4 border-t border-slate-200/80 dark:border-slate-800/80 bg-surface-light/90 dark:bg-surface-dark/90 tactile-bar">
+          <div class="max-w-3xl mx-auto">
+            <div class="flex items-center gap-1.5 mb-2 overflow-x-auto pb-0.5 no-scrollbar">
+              <button data-persona="default" class="persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent text-white shrink-0">مساعد عام</button>
+              <button data-persona="coder" class="persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-600 dark:text-slate-300 shrink-0">مبرمج</button>
+              <button data-persona="analyst" class="persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-600 dark:text-slate-300 shrink-0">محلل</button>
+              <button data-persona="writer" class="persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-600 dark:text-slate-300 shrink-0">كاتب</button>
+              <button data-persona="translator" class="persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-600 dark:text-slate-300 shrink-0">مترجم</button>
+            </div>
+            <div class="flex items-end gap-2 bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700/80 rounded-2xl p-2 focus-within:border-accent transition-colors">
+              <textarea id="chatInput" rows="1" placeholder="اكتب رسالتك هنا..." class="flex-1 bg-transparent resize-none border-0 focus:outline-none text-sm px-2 py-1.5 max-h-36 leading-relaxed"></textarea>
+              <button id="sendChatBtn" class="p-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-40 text-white transition-all shrink-0" title="إرسال">
+                <i data-lucide="arrow-up" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ARENA -->
+      <section id="view-arena" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 pb-20 lg:pb-6">
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">مقارنة النماذج المباشرة</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">اختبر نموذجين مفتوحين في نفس اللحظة وقارن الجودة والسرعة.</p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs font-bold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl tactile-card">
+              <span>أ: <span id="scoreA" class="text-blue-500 font-mono">0</span></span>
+              <span class="text-slate-400">|</span>
+              <span>ب: <span id="scoreB" class="text-emerald-500 font-mono">0</span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 tactile-card flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-500">النموذج أ</span>
+                <span id="arenaLatencyA" class="text-[11px] text-slate-400 font-mono"></span>
+              </div>
+              <select id="arenaSelectA" class="w-full bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none"></select>
+              <div id="arenaOutputA" class="min-h-[200px] max-h-[380px] overflow-y-auto p-3 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-slate-200/60 dark:border-slate-800/80 text-sm prose-ai">
+                <span class="text-slate-400 text-xs">تظهر إجابة النموذج الأول هنا...</span>
+              </div>
+              <button id="voteABtn" class="hidden w-full py-2 rounded-xl bg-accent/10 hover:bg-accent/20 text-accent text-xs font-bold transition-colors">تفضيل الإجابة أ</button>
+            </div>
+
+            <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 tactile-card flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-500">النموذج ب</span>
+                <span id="arenaLatencyB" class="text-[11px] text-slate-400 font-mono"></span>
+              </div>
+              <select id="arenaSelectB" class="w-full bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none"></select>
+              <div id="arenaOutputB" class="min-h-[200px] max-h-[380px] overflow-y-auto p-3 rounded-xl bg-canvas-light dark:bg-canvas-dark border border-slate-200/60 dark:border-slate-800/80 text-sm prose-ai">
+                <span class="text-slate-400 text-xs">تظهر إجابة النموذج الثاني هنا...</span>
+              </div>
+              <button id="voteBBtn" class="hidden w-full py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-xs font-bold transition-colors">تفضيل الإجابة ب</button>
+            </div>
+          </div>
+
+          <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-2.5 tactile-card flex flex-col sm:flex-row gap-2">
+            <input id="arenaPromptInput" type="text" placeholder="اكتب سؤالاً لاختبار النموذجين معاً..." class="flex-1 bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-accent" />
+            <button id="runArenaBtn" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shrink-0 transition-colors">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>بدء المقارنة</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IMAGE STUDIO -->
+      <section id="view-images" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 pb-20 lg:pb-6">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4 tactile-card">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">استوديو توليد الصور</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">توليد صور مجاني مباشرة من المتصفح عبر نماذج Pollinations المفتوحة.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">مجاني 100%</span>
+            </div>
+
+            <textarea id="imagePromptInput" rows="3" placeholder="صف الصورة التي تريد إنشاءها بالعربية أو الإنجليزية..." class="w-full bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-accent"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="imageModelSelect" class="bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option value="flux">Flux (افتراضي)</option>
+                  <option value="turbo">Turbo (سريع جداً)</option>
+                </select>
+                <select id="imageAspectSelect" class="bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option value="768x768">1:1 مربع</option>
+                  <option value="1024x576">16:9 عريض</option>
+                  <option value="576x1024">9:16 طولي</option>
+                  <option value="896x672">4:3 كلاسيكي</option>
+                </select>
+                <input id="imageSeedInput" type="number" placeholder="Seed" class="w-24 bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono" />
+              </div>
+
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="enhancePromptBtn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-accent/50 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span>تحسين الوصف</span>
+                </button>
+                <button id="generateImageBtn" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  <span>توليد</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="imageGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="col-span-full text-center py-12 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl text-slate-400 text-xs">
+              ستظهر الصور التي تولّدها هنا.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: GLOBAL REPOSITORY -->
+      <section id="view-directory" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 pb-20 lg:pb-6">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">مستودع النماذج العالمي المفتوح</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">مرتبط حياً بمصادر Pollinations.ai و Puter.js السحابية بدون أي مفاتيح API.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="testAllHealthBtn" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>فحص السرعة والجاهزية</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Health Status Banner -->
+          <div id="healthBanner" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 tactile-card flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Pollinations Text Gateway</div>
+                <div class="text-[11px] text-slate-400">text.pollinations.ai</div>
+              </div>
+              <span id="healthPolliText" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">جاهز</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 tactile-card flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Pollinations Image Engine</div>
+                <div class="text-[11px] text-slate-400">image.pollinations.ai</div>
+              </div>
+              <span id="healthPolliImg" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">جاهز</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 tactile-card flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Puter.js Global Cloud</div>
+                <div class="text-[11px] text-slate-400">js.puter.com/v2</div>
+              </div>
+              <span id="healthPuter" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">جاهز</span>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <input id="directorySearchInput" type="text" placeholder="ابحث في النماذج (DeepSeek, Qwen, Llama, Gemma, Mistral, OpenAI)..." class="w-full bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl py-2 pr-9 pl-3 text-xs focus:outline-none focus:border-accent" />
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <button data-dir-filter="all" class="dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-accent text-white shrink-0">الكل</button>
+              <button data-dir-filter="pollinations" class="dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 shrink-0">Pollinations</button>
+              <button data-dir-filter="puter" class="dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 shrink-0">Puter Cloud</button>
+              <button data-dir-filter="coding" class="dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 shrink-0">برمجة</button>
+              <button data-dir-filter="reasoning" class="dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 shrink-0">تفكير منطقي</button>
+            </div>
+          </div>
+
+          <!-- Models Grid -->
+          <div id="modelsDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+          <!-- Footer Credit -->
+          <div class="pt-4 pb-2 text-center border-t border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">تطوير وبرمجة: محمد محسن فالح — جميع الحقوق محفوظة © 2026</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 h-14 bg-surface-light/95 dark:bg-surface-dark/95 tactile-bar border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-around z-30 px-2">
+    <button data-view="chat" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-accent font-bold text-[10px] py-1 px-3">
+      <i data-lucide="message-square" class="w-4 h-4"></i>
+      <span>المحادثة</span>
+    </button>
+    <button data-view="arena" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[10px] py-1 px-3">
+      <i data-lucide="scale" class="w-4 h-4"></i>
+      <span>المقارنة</span>
+    </button>
+    <button data-view="images" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[10px] py-1 px-3">
+      <i data-lucide="image" class="w-4 h-4"></i>
+      <span>الصور</span>
+    </button>
+    <button data-view="directory" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[10px] py-1 px-3">
+      <i data-lucide="database" class="w-4 h-4"></i>
+      <span>المستودع</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: SEARCHABLE MODEL PICKER -->
+  <div id="modelPickerModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="p-3.5 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+        <input id="modalModelSearch" type="text" placeholder="اختر نموذجاً أو ابحث بالاسم..." class="flex-1 bg-transparent text-sm focus:outline-none" />
+        <button id="closeModelPickerBtn" class="p-1.5 rounded-lg hover:bg-elevated-light dark:hover:bg-elevated-dark">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalModelList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERATION SETTINGS -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl">
+      <div class="p-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
+        <h3 class="font-bold text-sm">إعدادات التوليد</h3>
+        <button id="closeSettingsModalBtn" class="p-1.5 rounded-lg hover:bg-elevated-light dark:hover:bg-elevated-dark">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold mb-1.5">التعليمات النظامية (System Prompt)</label>
+          <textarea id="systemPromptInput" rows="3" class="w-full bg-elevated-light dark:bg-elevated-dark border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 leading-relaxed focus:outline-none focus:border-accent"></textarea>
+        </div>
+        <div>
+          <div class="flex justify-between font-bold mb-1">
+            <span>درجة الإبداع (Temperature)</span>
+            <span id="tempValueLabel" class="font-mono text-accent">0.7</span>
+          </div>
+          <input id="tempSlider" type="range" min="0" max="1.5" step="0.1" value="0.7" class="w-full accent-blue-600" />
+        </div>
+        <div>
+          <div class="flex justify-between font-bold mb-1">
+            <span>الحد الأقصى للرموز (Max Tokens)</span>
+            <span id="tokensValueLabel" class="font-mono text-accent">2048</span>
+          </div>
+          <input id="tokensSlider" type="range" min="256" max="4096" step="256" value="2048" class="w-full accent-blue-600" />
+        </div>
+      </div>
+      <div class="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==========================================
+    // 1. KEYLESS GLOBAL MODELS REPOSITORY
+    // ==========================================
+    const BASE_MODELS = [
+      { id: 'auto-smart', source: 'router', name: 'التوجيه الذكي التلقائي (Smart Router)', category: 'general', ctx: 'Auto', desc: 'يحلل سؤالك تلقائياً ويختار أسرع وأدق نموذج متاح مع تبديل تلقائي عند التعثر.' },
+
+      // Pollinations.ai Keyless Models (Zero Login, Zero Key)
+      { id: 'openai', source: 'pollinations', name: 'OpenAI GPT-5 Nano (Pollinations)', category: 'general', ctx: '256K', desc: 'نموذج عام فائق التوازن والسرعة يعمل فوراً دون تسجيل.' },
+      { id: 'deepseek', source: 'pollinations', name: 'DeepSeek V3.1 / R1 (Pollinations)', category: 'reasoning', ctx: '128K', desc: 'متفوق في التحليل المنطقي والرياضيات والبرمجة المعقدة.' },
+      { id: 'qwen-coder', source: 'pollinations', name: 'Qwen 2.5 Coder 32B (Pollinations)', category: 'coding', ctx: '64K', desc: 'متخصص في هندسة البرمجيات وكتابة الأكواد النظيفة وتصحيحها.' },
+      { id: 'gemini', source: 'pollinations', name: 'Gemini 2.5 Flash Lite (Pollinations)', category: 'general', ctx: '128K', desc: 'استجابة سريعة جداً للمحادثات والتلخيص والترجمة.' },
+      { id: 'gemini-search', source: 'pollinations', name: 'Gemini Search Grounded', category: 'general', ctx: '128K', desc: 'مدعوم بالبحث المباشر للإجابة عن المعلومات الحديثة.' },
+      { id: 'mistral', source: 'pollinations', name: 'Mistral Small 3.2 24B', category: 'general', ctx: '32K', desc: 'نموذج مفتوح المصدر سريع ودقيق في المهام المتعددة.' },
+      { id: 'openai-large', source: 'pollinations', name: 'GPT-4.1 Large (Pollinations)', category: 'reasoning', ctx: '256K', desc: 'قدرات تحليلية متقدمة للمهام الاحترافية الطويلة.' },
+      { id: 'openai-fast', source: 'pollinations', name: 'GPT-4.1 Nano Fast', category: 'general', ctx: '128K', desc: 'أعلى سرعة استجابة للمهام الفورية السريعة.' },
+      { id: 'openai-reasoning', source: 'pollinations', name: 'o4-Mini Reasoning', category: 'reasoning', ctx: '128K', desc: 'نموذج تفكير عميق لحل المسائل المنطقية والبرمجية.' },
+      { id: 'roblox-rp', source: 'pollinations', name: 'Llama 3.1 8B Fast', category: 'general', ctx: '32K', desc: 'نموذج مفتوح خفيف وسريع للحوارات اليومية.' },
+      { id: 'bidara', source: 'pollinations', name: 'NASA BIDARA Research', category: 'reasoning', ctx: '32K', desc: 'مساعد أبحاث علمية وتصميم مستوحى من الطبيعة.' },
+      { id: 'chickytutor', source: 'pollinations', name: 'ChickyTutor Languages', category: 'general', ctx: '32K', desc: 'متخصص في تعليم اللغات والقواعد والترجمة.' },
+      { id: 'rtist', source: 'pollinations', name: 'Rtist Creative Studio', category: 'general', ctx: '32K', desc: 'متخصص في الكتابة الإبداعية وصياغة الأفكار الفنية.' },
+
+      // Puter.js Global Cloud Models (No API Key Required)
+      { id: 'puter::qwen/qwen4-max', source: 'puter', name: 'Qwen 4 Max (Puter Cloud)', category: 'coding', ctx: '128K', desc: 'أحدث إصدارات Qwen الرائدة عبر سحابة Puter المجانية.' },
+      { id: 'puter::openai/gpt-oss-120b', source: 'puter', name: 'GPT-OSS 120B (Puter Cloud)', category: 'reasoning', ctx: '131K', desc: 'نموذج 120B مفتوح الأوزان عالي القدرة.' },
+      { id: 'puter::google/gemini-2.5-flash', source: 'puter', name: 'Gemini 2.5 Flash (Puter Cloud)', category: 'general', ctx: '1M', desc: 'سرعة وسياق واسع عبر سحابة Puter بدون مفتاح.' },
+      { id: 'puter::google/gemini-2.5-pro', source: 'puter', name: 'Gemini 2.5 Pro (Puter Cloud)', category: 'reasoning', ctx: '1M', desc: 'للمهام التحليلية العميقة والبرمجة المتقدمة.' },
+      { id: 'puter::google/gemma-3-27b-it', source: 'puter', name: 'Gemma 3 27B IT (Puter Cloud)', category: 'general', ctx: '128K', desc: 'نموذج مفتوح المصدر من عائلة Gemma.' }
+    ];
+
+    const PERSONAS = {
+      default: 'أنت مساعد ذكاء اصطناعي رصين ومفيد، تجيب بالعربية الفصحى الواضحة والمنظمة مع أمثلة عملية.',
+      coder: 'أنت مهندس برمجيات خبير. قدم حلولاً نظيفة وآمنة ومختصرة مع شرح واضح.',
+      analyst: 'أنت محلل وباحث دقيق. رتب الإجابات في نقاط منطقية واذكر الخلاصة أولاً.',
+      writer: 'أنت محرر وكاتب إبداعي عربي محترف. صُغ النصوص بأسلوب بليغ وسلس.',
+      translator: 'أنت مترجم محترف. ترجم بدقة مع الحفاظ على المعنى والمصطلحات العلمية.'
+    };
+
+    // ==========================================
+    // 2. SAFE STORAGE & STATE
+    // ==========================================
+    function safeGetStorage(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const state = {
+      activeView: 'chat',
+      theme: safeGetStorage('nx_theme_v2', 'dark'),
+      models: [...BASE_MODELS],
+      conversations: safeGetStorage('nx_convs_v2', []),
+      activeConversationId: safeGetStorage('nx_active_v2', null),
+      selectedModelId: safeGetStorage('nx_model_v2', 'auto-smart'),
+      arenaModelA: 'openai',
+      arenaModelB: 'deepseek',
+      arenaScore: { a: 0, b: 0 },
+      settings: safeGetStorage('nx_settings_v2', {
+        systemPrompt: PERSONAS.default,
+        temperature: 0.7,
+        maxTokens: 2048,
+        persona: 'default'
+      }),
+      generatedImages: [],
+      dirFilter: 'all',
+      dirSearch: '',
+      modalSearch: '',
+      isGenerating: false,
+    };
+
+    function ensureActiveConversation() {
+      if (!state.conversations.length) {
+        const id = 'c_' + Date.now();
+        state.conversations.unshift({ id, title: 'محادثة جديدة', messages: [], createdAt: Date.now() });
+        state.activeConversationId = id;
+        saveConversations();
+      } else if (!state.conversations.find(c => c.id === state.activeConversationId)) {
+        state.activeConversationId = state.conversations[0].id;
+      }
+    }
+    function saveConversations() {
+      safeSetStorage('nx_convs_v2', state.conversations.slice(0, 30));
+      safeSetStorage('nx_active_v2', state.activeConversationId);
+    }
+
+    // ==========================================
+    // 3. LIVE CATALOG SYNC & HEALTH CHECK
+    // ==========================================
+    async function syncLiveModels(showNotice = false) {
+      const syncIcon = document.getElementById('syncIcon');
+      syncIcon.classList.add('animate-spin');
+      let addedCount = 0;
+
+      // 1. Sync Pollinations Text Models
+      try {
+        const t0 = performance.now();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch('https://text.pollinations.ai/models', { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const lat = Math.round(performance.now() - t0);
+          setHealthBadge('healthPolliText', `متاح (${lat}ms)`, true);
+          if (Array.isArray(data)) {
+            data.forEach(item => {
+              const id = typeof item === 'string' ? item : item.name;
+              if (!id || state.models.some(m => m.id === id)) return;
+              state.models.push({
+                id,
+                source: 'pollinations',
+                name: (item.description || id) + ' (Live)',
+                category: id.includes('code') ? 'coding' : (item.reasoning ? 'reasoning' : 'general'),
+                ctx: item.maxInputChars ? `${Math.round(item.maxInputChars / 1000)}K` : '64K',
+                desc: item.description || 'نموذج مفتوح تمت مزامنته تلقائياً من Pollinations.'
+              });
+              addedCount++;
+            });
+          }
+        } else {
+          setHealthBadge('healthPolliText', 'بطء استجابة', false);
+        }
+      } catch (e) {
+        setHealthBadge('healthPolliText', 'غير متصل', false);
+      }
+
+      // 2. Sync Pollinations Image Models
+      try {
+        const t0 = performance.now();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch('https://image.pollinations.ai/models', { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const imgModels = await res.json();
+          const lat = Math.round(performance.now() - t0);
+          setHealthBadge('healthPolliImg', `متاح (${lat}ms)`, true);
+          if (Array.isArray(imgModels) && imgModels.length) {
+            const sel = document.getElementById('imageModelSelect');
+            sel.innerHTML = imgModels.map(m => `<option value="${escapeHtml(String(m))}">${escapeHtml(String(m))}</option>`).join('');
+          }
+        }
+      } catch (e) {
+        setHealthBadge('healthPolliImg', 'احتياطي', false);
+      }
+
+      // 3. Sync Puter.js Free/Open Models
+      try {
+        if (window.puter && puter.ai && typeof puter.ai.listModels === 'function') {
+          const t0 = performance.now();
+          const pModels = await puter.ai.listModels();
+          const lat = Math.round(performance.now() - t0);
+          setHealthBadge('healthPuter', `متاح (${lat}ms)`, true);
+          if (Array.isArray(pModels)) {
+            pModels.slice(0, 45).forEach(pm => {
+              const rawId = pm.puterId || pm.id;
+              if (!rawId) return;
+              const fullId = 'puter::' + rawId;
+              if (state.models.some(m => m.id === fullId)) return;
+              state.models.push({
+                id: fullId,
+                source: 'puter',
+                name: `${pm.name || pm.id} (Puter)`,
+                category: rawId.toLowerCase().includes('code') ? 'coding' : (rawId.toLowerCase().includes('r1') || rawId.toLowerCase().includes('reason') ? 'reasoning' : 'general'),
+                ctx: pm.context ? `${Math.round(pm.context / 1000)}K` : '128K',
+                desc: `نموذج سحابي متاح بدون مفتاح عبر Puter (${pm.provider || 'Open'}).`
+              });
+              addedCount++;
+            });
+          }
+        } else {
+          setHealthBadge('healthPuter', 'جاهز عند الطلب', true);
+        }
+      } catch (e) {
+        setHealthBadge('healthPuter', 'متاح جزئياً', false);
+      }
+
+      syncIcon.classList.remove('animate-spin');
+      document.getElementById('sidebarModelCount').textContent = state.models.length;
+      renderArenaSelects();
+      renderDirectory();
+      if (showNotice) {
+        showToast(addedCount > 0 ? `تمت مزامنة ${addedCount} نموذجاً جديداً بنجاح` : 'تم التحقق من جاهزية جميع المصادر', 'success');
+      }
+    }
+
+    function setHealthBadge(id, text, ok) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok
+        ? 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        : 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400';
+    }
+
+    // ==========================================
+    // 4. SMART ROUTER & INFERENCE ENGINE
+    // ==========================================
+    function pickSmartModel(promptText) {
+      const q = promptText.toLowerCase();
+      if (/(كود|برمجة|python|javascript|html|css|sql|function|bug|api|react)/.test(q)) return 'qwen-coder';
+      if (/(معادلة|رياضيات|تفكير|منطق|حلل|لماذا|إثبات|خوارزمية)/.test(q)) return 'deepseek';
+      if (/(اليوم|أخبار|2026|سعر|طقس|حديث|ابحث)/.test(q)) return 'gemini-search';
+      return 'openai';
+    }
+
+    async function fetchPollinationsWithFallback(modelName, messages) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 28000);
+      try {
+        const res = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: modelName,
+            messages,
+            temperature: Number(state.settings.temperature),
+            max_tokens: Number(state.settings.maxTokens),
+          }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const ct = res.headers.get('content-type') || '';
+          if (ct.includes('application/json')) {
+            const data = await res.json();
+            const txt = data?.choices?.[0]?.message?.content;
+            if (txt) return txt;
+          } else {
+            const txt = await res.text();
+            if (txt) return txt;
+          }
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+
+      // Secondary GET fallback for resilience
+      try {
+        const lastUser = messages[messages.length - 1]?.content || '';
+        const getUrl = `https://text.pollinations.ai/${encodeURIComponent(lastUser)}?model=${encodeURIComponent(modelName)}`;
+        const res2 = await fetch(getUrl);
+        if (!res2.ok) throw new Error(`تعذر الاتصال بالنموذج (${res2.status})`);
+        const txt2 = await res2.text();
+        if (!txt2) throw new Error('استجابة فارغة من الخادم');
+        return txt2;
+      } catch (fallbackErr) {
+        throw fallbackErr;
+      }
+    }
+
+    async function callAIModel(modelId, messagesHistory) {
+      const start = performance.now();
+      const lastPrompt = messagesHistory[messagesHistory.length - 1]?.content || '';
+      let targetId = modelId === 'auto-smart' ? pickSmartModel(lastPrompt) : modelId;
+      const modelObj = state.models.find(m => m.id === targetId) || state.models[1];
+
+      const messages = [
+        { role: 'system', content: state.settings.systemPrompt || PERSONAS.default },
+        ...messagesHistory.map(m => ({ role: m.role, content: m.content }))
+      ];
+
+      // Puter Cloud Route
+      if (modelObj.source === 'puter') {
+        if (!window.puter || !puter.ai) {
+          throw new Error('مكتبة Puter السحابية قيد التحميل، جرب نموذجاً من Pollinations أو انتظر لحظة.');
+        }
+        const rawPuterId = modelObj.id.replace('puter::', '');
+        const resp = await puter.ai.chat(messages, {
+          model: rawPuterId,
+          temperature: Number(state.settings.temperature),
+          max_tokens: Number(state.settings.maxTokens)
+        });
+        const text = typeof resp === 'string' ? resp : (resp?.message?.content || resp?.text || JSON.stringify(resp));
+        return {
+          text,
+          latencyMs: Math.round(performance.now() - start),
+          modelName: modelObj.name,
+          routedBySmart: modelId === 'auto-smart'
+        };
+      }
+
+      // Pollinations Route with Automatic Smart Fallback Chain
+      const fallbackChain = [targetId, 'openai', 'mistral', 'llama'].filter((v, i, a) => a.indexOf(v) === i);
+      let lastErr = null;
+      for (const candidate of fallbackChain) {
+        try {
+          const text = await fetchPollinationsWithFallback(candidate, messages);
+          const usedObj = state.models.find(m => m.id === candidate) || modelObj;
+          return {
+            text,
+            latencyMs: Math.round(performance.now() - start),
+            modelName: usedObj.name,
+            routedBySmart: modelId === 'auto-smart' || candidate !== targetId
+          };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('تعذر الاتصال بالشبكة.');
+    }
+
+    // ==========================================
+    // 5. UTILITIES (TOAST, COPY, MARKDOWN)
+    // ==========================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700');
+      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all duration-300 ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 280);
+      }, 3000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ', 'success')).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('تم النسخ', 'success'); } catch (e) {}
+      ta.remove();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function renderMarkdown(raw) {
+      if (!raw) return '';
+      const blocks = [];
+      let text = raw.replace(/```([\w+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        blocks.push({ lang: lang || 'code', code: code.trimEnd() });
+        return `@@BLK_${blocks.length - 1}@@`;
+      });
+      text = escapeHtml(text);
+      text = text.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      text = text.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+      text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+      text = text.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+      text = text.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+      text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      text = text.replace(/^\s*[-*] (.+)$/gm, '<li>$1</li>');
+      text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+      text = text.split(/\n{2,}/).map(p => {
+        const t = p.trim();
+        if (!t) return '';
+        if (/^<(h[1-3]|ul|ol|blockquote|@@BLK)/.test(t)) return t;
+        return `<p>${t.replace(/\n/g, '<br>')}</p>`;
+      }).join('');
+      text = text.replace(/@@BLK_(\d+)@@/g, (_, i) => {
+        const b = blocks[Number(i)];
+        return `<div class="code-block-wrapper"><div class="code-block-header"><span>${escapeHtml(b.lang)}</span><button type="button" class="copy-code-btn hover:text-white" data-code="${encodeURIComponent(b.code)}">نسخ</button></div><pre><code>${escapeHtml(b.code)}</code></pre></div>`;
+      });
+      return text;
+    }
+
+    // ==========================================
+    // 6. UI RENDERERS
+    // ==========================================
+    function updateHeaderModel() {
+      const m = state.models.find(x => x.id === state.selectedModelId) || state.models[0];
+      document.getElementById('headerModelName').textContent = m.name;
+    }
+
+    function renderArenaSelects() {
+      const opts = state.models.filter(m => m.id !== 'auto-smart').map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      const selA = document.getElementById('arenaSelectA');
+      const selB = document.getElementById('arenaSelectB');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = state.arenaModelA;
+      selB.value = state.arenaModelB;
+    }
+
+    function renderModelPickerModal() {
+      const q = state.modalSearch.trim().toLowerCase();
+      const filtered = state.models.filter(m => !q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+      const list = document.getElementById('modalModelList');
+      list.innerHTML = filtered.map(m => {
+        const active = m.id === state.selectedModelId;
+        const badge = m.source === 'router' ? 'ذكي' : (m.source === 'puter' ? 'Puter' : 'Pollinations');
+        return `
+          <button class="pick-model-item w-full text-right p-3 rounded-xl border transition-all flex items-start justify-between gap-3 ${active ? 'border-accent bg-accent/10' : 'border-slate-200/70 dark:border-slate-800 hover:bg-elevated-light dark:hover:bg-elevated-dark'}" data-id="${escapeHtml(m.id)}">
+            <div class="min-w-0">
+              <div class="font-bold text-xs truncate">${escapeHtml(m.name)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${escapeHtml(m.desc)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 font-mono">${escapeHtml(m.ctx)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">${badge}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChatHistory() {
+      const list = document.getElementById('chatHistoryList');
+      document.getElementById('historyCount').textContent = state.conversations.length;
+      list.innerHTML = state.conversations.map(c => {
+        const active = c.id === state.activeConversationId;
+        return `
+          <div class="group flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition-colors ${active ? 'bg-accent/10 text-accent font-bold' : 'text-slate-600 dark:text-slate-300 hover:bg-elevated-light dark:hover:bg-elevated-dark'}" data-conv-id="${c.id}">
+            <span class="truncate flex-1">${escapeHtml(c.title)}</span>
+            <button class="delete-conv-btn opacity-0 group-hover:opacity-100 p-1 hover:text-rose-500 transition-opacity" data-del-id="${c.id}" title="حذف">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessages');
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (!conv || !conv.messages.length) {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto py-8 sm:py-14 text-center space-y-6">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 tactile-card">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>يعمل مباشرة بدون أي مفاتيح API</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight pt-1">بماذا أساعدك اليوم؟</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">اختر نموذجاً من الأعلى أو دع التوجيه الذكي يختار الأنسب لطلبك تلقائياً.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right">
+              <button class="starter-card p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 hover:border-accent/50 tactile-card transition-all text-right" data-prompt="اكتب دالة Python نظيفة وسريعة لقراءة ملف JSON ومعالجة الأخطاء باحترافية.">
+                <div class="text-xs font-bold mb-1">💻 برمجة وتطوير</div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">كتابة دالة Python نظيفة لمعالجة ملفات JSON.</p>
+              </button>
+              <button class="starter-card p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 hover:border-accent/50 tactile-card transition-all text-right" data-prompt="لخص لي أهم الفروقات بين نماذج الذكاء الاصطناعي المفتوحة المصدر الحديثة في نقاط مركزة.">
+                <div class="text-xs font-bold mb-1">🧠 تحليل ومقارنة</div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">مقارنة سريعة بين أبرز النماذج المفتوحة المصدر.</p>
+              </button>
+              <button class="starter-card p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 hover:border-accent/50 tactile-card transition-all text-right" data-prompt="صمّم لي جدولاً أسبوعياً متوازناً لتعلم أساسيات الذكاء الاصطناعي وتطبيقاته.">
+                <div class="text-xs font-bold mb-1">📅 تخطيط وتنظيم</div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">خطة أسبوعية منظمة لتعلم الذكاء الاصطناعي.</p>
+              </button>
+              <button class="starter-card p-3.5 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 hover:border-accent/50 tactile-card transition-all text-right" data-prompt="اكتب رسالة رسمية موجزة واحترافية لطلب تعاون تقني باللغة العربية.">
+                <div class="text-xs font-bold mb-1">✍️ صياغة رسمية</div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">صياغة خطاب تعاون تقني بأسلوب احترافي.</p>
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = conv.messages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="max-w-3xl mx-auto flex justify-start">
+              <div class="bg-accent text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[88%] shadow-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.content)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="max-w-3xl mx-auto flex gap-2.5 items-start">
+            <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-800 border border-slate-700/60 flex items-center justify-center text-blue-400 shrink-0 mt-1">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="flex-1 min-w-0 bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl rounded-tl-sm p-3.5 sm:p-4 tactile-card space-y-2.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 border-b border-slate-100 dark:border-slate-800/80 pb-2">
+                <div class="flex items-center gap-2 truncate">
+                  <span class="font-bold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(msg.modelName || 'AI')}</span>
+                  ${msg.latencyMs ? `<span class="font-mono text-[10px]">${(msg.latencyMs / 1000).toFixed(2)}s</span>` : ''}
+                </div>
+                <button class="copy-msg-btn hover:text-accent flex items-center gap-1 shrink-0" data-msg-idx="${idx}">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>نسخ</span>
+                </button>
+              </div>
+              <div class="prose-ai text-sm">${renderMarkdown(msg.content)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (state.isGenerating) {
+        container.innerHTML += `
+          <div class="max-w-3xl mx-auto flex gap-2.5 items-start">
+            <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-800 flex items-center justify-center text-blue-400 shrink-0 mt-1">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl px-4 py-3 flex items-center gap-2 tactile-card">
+              <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+              <span class="text-xs text-slate-400 mr-1.5">جاري المعالجة...</span>
+            </div>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderDirectory() {
+      const q = state.dirSearch.trim().toLowerCase();
+      const filtered = state.models.filter(m => {
+        if (m.id === 'auto-smart') return false;
+        if (state.dirFilter === 'pollinations' && m.source !== 'pollinations') return false;
+        if (state.dirFilter === 'puter' && m.source !== 'puter') return false;
+        if (state.dirFilter === 'coding' && m.category !== 'coding') return false;
+        if (state.dirFilter === 'reasoning' && m.category !== 'reasoning') return false;
+        if (q && !m.name.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('modelsDirectoryGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">لا توجد نتائج مطابقة.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div class="p-4 rounded-2xl bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 tactile-card flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h3 class="font-bold text-xs sm:text-sm leading-snug">${escapeHtml(m.name)}</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-elevated-light dark:bg-elevated-dark shrink-0">${escapeHtml(m.ctx)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 mb-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">مجاني بدون مفتاح</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-500 dark:text-slate-400">${m.source === 'puter' ? 'Puter Cloud' : 'Pollinations'}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(m.desc)}</p>
+          </div>
+          <button class="use-model-btn w-full py-2 rounded-xl bg-elevated-light dark:bg-elevated-dark hover:bg-accent hover:text-white text-xs font-bold transition-colors" data-model-id="${escapeHtml(m.id)}">
+            تشغيل في المحادثة
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderImageGallery() {
+      const gallery = document.getElementById('imageGallery');
+      if (!state.generatedImages.length) return;
+      gallery.innerHTML = state.generatedImages.map(img => `
+        <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl overflow-hidden tactile-card flex flex-col">
+          <div class="bg-elevated-light dark:bg-elevated-dark aspect-square overflow-hidden">
+            <img src="${img.url}" alt="${escapeHtml(img.prompt)}" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-3 space-y-1.5">
+            <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(img.prompt)}</p>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-mono">${escapeHtml(img.model)} • ${img.seed}</span>
+              <a href="${img.url}" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline font-semibold">فتح ↗</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 7. ACTIONS & NAVIGATION
+    // ==========================================
+    async function sendChatMessage(overrideText = null) {
+      if (state.isGenerating) return;
+      const input = document.getElementById('chatInput');
+      const text = (overrideText !== null ? overrideText : input.value).trim();
+      if (!text) return;
+
+      const conv = state.conversations.find(c => c.id === state.activeConversationId);
+      if (!conv) return;
+
+      if (!conv.messages.length) {
+        conv.title = text.slice(0, 32) + (text.length > 32 ? '...' : '');
+      }
+      conv.messages.push({ role: 'user', content: text, timestamp: Date.now() });
+      if (overrideText === null) {
+        input.value = '';
+        input.style.height = 'auto';
+      }
+
+      state.isGenerating = true;
+      saveConversations();
+      renderChatHistory();
+      renderChatMessages();
+
+      try {
+        const res = await callAIModel(state.selectedModelId, conv.messages);
+        conv.messages.push({
+          role: 'assistant',
+          content: res.text,
+          latencyMs: res.latencyMs,
+          modelName: res.modelName,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        conv.messages.push({
+          role: 'assistant',
+          content: `تعذر الحصول على رد من الخادم: ${err.message}`,
+          modelName: 'تنبيه',
+          timestamp: Date.now()
+        });
+        showToast('تعذر الاتصال، جرب نموذجاً آخر', 'error');
+      } finally {
+        state.isGenerating = false;
+        saveConversations();
+        renderChatMessages();
+      }
+    }
+
+    async function runArena() {
+      const prompt = document.getElementById('arenaPromptInput').value.trim();
+      if (!prompt) { showToast('اكتب سؤالاً للمقارنة', 'error'); return; }
+      const outA = document.getElementById('arenaOutputA');
+      const outB = document.getElementById('arenaOutputB');
+      const latA = document.getElementById('arenaLatencyA');
+      const latB = document.getElementById('arenaLatencyB');
+      const voteA = document.getElementById('voteABtn');
+      const voteB = document.getElementById('voteBBtn');
+
+      voteA.classList.add('hidden');
+      voteB.classList.add('hidden');
+      latA.textContent = '...';
+      latB.textContent = '...';
+      outA.innerHTML = '<div class="flex items-center gap-2 text-xs text-slate-400"><span class="typing-dot"></span><span>جاري التوليد...</span></div>';
+      outB.innerHTML = '<div class="flex items-center gap-2 text-xs text-slate-400"><span class="typing-dot"></span><span>جاري التوليد...</span></div>';
+
+      const [resA, resB] = await Promise.allSettled([
+        callAIModel(state.arenaModelA, [{ role: 'user', content: prompt }]),
+        callAIModel(state.arenaModelB, [{ role: 'user', content: prompt }])
+      ]);
+
+      if (resA.status === 'fulfilled') {
+        outA.innerHTML = renderMarkdown(resA.value.text);
+        latA.textContent = `${(resA.value.latencyMs / 1000).toFixed(2)}s`;
+        voteA.classList.remove('hidden');
+      } else {
+        outA.innerHTML = `<span class="text-rose-500 text-xs">${escapeHtml(resA.reason.message)}</span>`;
+        latA.textContent = 'خطأ';
+      }
+
+      if (resB.status === 'fulfilled') {
+        outB.innerHTML = renderMarkdown(resB.value.text);
+        latB.textContent = `${(resB.value.latencyMs / 1000).toFixed(2)}s`;
+        voteB.classList.remove('hidden');
+      } else {
+        outB.innerHTML = `<span class="text-rose-500 text-xs">${escapeHtml(resB.reason.message)}</span>`;
+        latB.textContent = 'خطأ';
+      }
+      lucide.createIcons();
+    }
+
+    async function enhanceImagePrompt() {
+      const ta = document.getElementById('imagePromptInput');
+      const raw = ta.value.trim();
+      if (!raw) { showToast('اكتب وصفاً أولاً', 'error'); return; }
+      const btn = document.getElementById('enhancePromptBtn');
+      btn.disabled = true;
+      try {
+        const res = await callAIModel('openai', [{
+          role: 'user',
+          content: `Translate and enhance this image prompt into rich English (max 40 words, no quotes): ${raw}`
+        }]);
+        ta.value = res.text.trim();
+        showToast('تم تحسين الوصف', 'success');
+      } catch (err) {
+        showToast('تعذر تحسين الوصف', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function generateImage() {
+      const prompt = document.getElementById('imagePromptInput').value.trim();
+      if (!prompt) { showToast('اكتب وصف الصورة أولاً', 'error'); return; }
+      const [w, h] = document.getElementById('imageAspectSelect').value.split('x');
+      const model = document.getElementById('imageModelSelect').value || 'flux';
+      const seed = document.getElementById('imageSeedInput').value.trim() || Math.floor(Math.random() * 999999);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&model=${encodeURIComponent(model)}&nologo=true`;
+      state.generatedImages.unshift({ id: Date.now(), prompt, url, seed, model });
+      renderImageGallery();
+      showToast('تم إرسال طلب الصورة', 'success');
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      ['chat', 'arena', 'images', 'directory'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-accent text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-elevated-light dark:hover:bg-elevated-dark';
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = active
+          ? 'mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-accent font-bold text-[10px] py-1 px-3'
+          : 'mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[10px] py-1 px-3';
+      });
+      document.getElementById('openModelPickerBtn').classList.toggle('hidden', viewName !== 'chat');
+      document.getElementById('exportChatBtn').classList.toggle('hidden', viewName !== 'chat');
+      closeMobileSidebar();
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.getElementById('themeLabel').textContent = theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن';
+      safeSetStorage('nx_theme_v2', theme);
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 8. INIT
+    // ==========================================
+    function init() {
+      ensureActiveConversation();
+      applyTheme(state.theme);
+      updateHeaderModel();
+      renderArenaSelects();
+      renderChatHistory();
+      renderChatMessages();
+      renderDirectory();
+      document.getElementById('sidebarModelCount').textContent = state.models.length;
+
+      // Navigation (desktop & mobile)
+      document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Mobile sidebar
+      document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Theme
+      document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Live Sync
+      document.getElementById('syncModelsBtn').addEventListener('click', () => syncLiveModels(true));
+      document.getElementById('testAllHealthBtn').addEventListener('click', () => syncLiveModels(true));
+
+      // Model Picker Modal
+      const pickerModal = document.getElementById('modelPickerModal');
+      document.getElementById('openModelPickerBtn').addEventListener('click', () => {
+        state.modalSearch = '';
+        document.getElementById('modalModelSearch').value = '';
+        renderModelPickerModal();
+        pickerModal.classList.remove('hidden');
+        pickerModal.classList.add('flex');
+      });
+      document.getElementById('closeModelPickerBtn').addEventListener('click', () => {
+        pickerModal.classList.add('hidden');
+        pickerModal.classList.remove('flex');
+      });
+      document.getElementById('modalModelSearch').addEventListener('input', e => {
+        state.modalSearch = e.target.value;
+        renderModelPickerModal();
+      });
+      document.getElementById('modalModelList').addEventListener('click', e => {
+        const item = e.target.closest('.pick-model-item');
+        if (!item) return;
+        state.selectedModelId = item.dataset.id;
+        safeSetStorage('nx_model_v2', state.selectedModelId);
+        updateHeaderModel();
+        pickerModal.classList.add('hidden');
+        pickerModal.classList.remove('flex');
+      });
+
+      // Arena selects
+      document.getElementById('arenaSelectA').addEventListener('change', e => state.arenaModelA = e.target.value);
+      document.getElementById('arenaSelectB').addEventListener('change', e => state.arenaModelB = e.target.value);
+
+      // New Chat
+      document.getElementById('newChatBtn').addEventListener('click', () => {
+        const id = 'c_' + Date.now();
+        state.conversations.unshift({ id, title: 'محادثة جديدة', messages: [], createdAt: Date.now() });
+        state.activeConversationId = id;
+        saveConversations();
+        renderChatHistory();
+        renderChatMessages();
+        switchView('chat');
+      });
+
+      // Chat History
+      document.getElementById('chatHistoryList').addEventListener('click', e => {
+        const del = e.target.closest('.delete-conv-btn');
+        if (del) {
+          e.stopPropagation();
+          state.conversations = state.conversations.filter(c => c.id !== del.dataset.delId);
+          ensureActiveConversation();
+          saveConversations();
+          renderChatHistory();
+          renderChatMessages();
+          return;
+        }
+        const item = e.target.closest('[data-conv-id]');
+        if (item) {
+          state.activeConversationId = item.dataset.convId;
+          saveConversations();
+          renderChatHistory();
+          renderChatMessages();
+          switchView('chat');
+        }
+      });
+
+      // Chat Messages Delegation
+      document.getElementById('chatMessages').addEventListener('click', e => {
+        const starter = e.target.closest('.starter-card');
+        if (starter) { sendChatMessage(starter.dataset.prompt); return; }
+        const copyCode = e.target.closest('.copy-code-btn');
+        if (copyCode) { copyText(decodeURIComponent(copyCode.dataset.code)); return; }
+        const copyMsg = e.target.closest('.copy-msg-btn');
+        if (copyMsg) {
+          const conv = state.conversations.find(c => c.id === state.activeConversationId);
+          const msg = conv?.messages[Number(copyMsg.dataset.msgIdx)];
+          if (msg) copyText(msg.content);
+        }
+      });
+
+      // Composer
+      const chatInput = document.getElementById('chatInput');
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + 'px';
+      });
+      chatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage();
+        }
+      });
+      document.getElementById('sendChatBtn').addEventListener('click', () => sendChatMessage());
+
+      // Personas
+      document.querySelectorAll('.persona-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const p = pill.dataset.persona;
+          state.settings.persona = p;
+          state.settings.systemPrompt = PERSONAS[p];
+          safeSetStorage('nx_settings_v2', state.settings);
+          document.querySelectorAll('.persona-pill').forEach(x => {
+            x.className = x.dataset.persona === p
+              ? 'persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-accent text-white shrink-0'
+              : 'persona-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-elevated-light dark:bg-elevated-dark text-slate-600 dark:text-slate-300 shrink-0';
+          });
+          showToast('تم تفعيل الشخصية', 'info');
+        });
+      });
+
+      // Export
+      document.getElementById('exportChatBtn').addEventListener('click', () => {
+        const conv = state.conversations.find(c => c.id === state.activeConversationId);
+        if (!conv || !conv.messages.length) { showToast('المحادثة فارغة', 'error'); return; }
+        const md = conv.messages.map(m => `### ${m.role === 'user' ? 'المستخدم' : (m.modelName || 'المساعد')}\n\n${m.content}`).join('\n\n---\n\n');
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `nexus-chat-${Date.now()}.md`;
+        a.click();
+      });
+
+      // Arena
+      document.getElementById('runArenaBtn').addEventListener('click', runArena);
+      document.getElementById('arenaPromptInput').addEventListener('keydown', e => { if (e.key === 'Enter') runArena(); });
+      document.getElementById('voteABtn').addEventListener('click', () => {
+        state.arenaScore.a++;
+        document.getElementById('scoreA').textContent = state.arenaScore.a;
+        document.getElementById('voteABtn').classList.add('hidden');
+        document.getElementById('voteBBtn').classList.add('hidden');
+        showToast('تم تسجيل صوتك للنموذج أ', 'success');
+      });
+      document.getElementById('voteBBtn').addEventListener('click', () => {
+        state.arenaScore.b++;
+        document.getElementById('scoreB').textContent = state.arenaScore.b;
+        document.getElementById('voteABtn').classList.add('hidden');
+        document.getElementById('voteBBtn').classList.add('hidden');
+        showToast('تم تسجيل صوتك للنموذج ب', 'success');
+      });
+
+      // Images
+      document.getElementById('enhancePromptBtn').addEventListener('click', enhanceImagePrompt);
+      document.getElementById('generateImageBtn').addEventListener('click', generateImage);
+
+      // Directory
+      document.getElementById('directorySearchInput').addEventListener('input', e => {
+        state.dirSearch = e.target.value;
+        renderDirectory();
+      });
+      document.querySelectorAll('.dir-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dirFilter = btn.dataset.dirFilter;
+          document.querySelectorAll('.dir-filter-btn').forEach(b => {
+            b.className = b.dataset.dirFilter === state.dirFilter
+              ? 'dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-accent text-white shrink-0'
+              : 'dir-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 shrink-0';
+          });
+          renderDirectory();
+        });
+      });
+      document.getElementById('modelsDirectoryGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.use-model-btn');
+        if (!btn) return;
+        state.selectedModelId = btn.dataset.modelId;
+        safeSetStorage('nx_model_v2', state.selectedModelId);
+        updateHeaderModel();
+        switchView('chat');
+        showToast('تم اختيار النموذج', 'success');
+      });
+
+      // Settings Modal
+      const sModal = document.getElementById('settingsModal');
+      const tempSlider = document.getElementById('tempSlider');
+      const tokensSlider = document.getElementById('tokensSlider');
+      tempSlider.addEventListener('input', () => document.getElementById('tempValueLabel').textContent = tempSlider.value);
+      tokensSlider.addEventListener('input', () => document.getElementById('tokensValueLabel').textContent = tokensSlider.value);
+      document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
+        document.getElementById('systemPromptInput').value = state.settings.systemPrompt || PERSONAS.default;
+        tempSlider.value = state.settings.temperature;
+        document.getElementById('tempValueLabel').textContent = state.settings.temperature;
+        tokensSlider.value = state.settings.maxTokens;
+        document.getElementById('tokensValueLabel').textContent = state.settings.maxTokens;
+        sModal.classList.remove('hidden');
+        sModal.classList.add('flex');
+      });
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => {
+        sModal.classList.add('hidden');
+        sModal.classList.remove('flex');
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.systemPrompt = document.getElementById('systemPromptInput').value.trim() || PERSONAS.default;
+        state.settings.temperature = Number(tempSlider.value);
+        state.settings.maxTokens = Number(tokensSlider.value);
+        safeSetStorage('nx_settings_v2', state.settings);
+        sModal.classList.add('hidden');
+        sModal.classList.remove('flex');
+        showToast('تم حفظ الإعدادات', 'success');
+      });
+
+      lucide.createIcons();
+      // Background live sync on startup
+      syncLiveModels(false);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
